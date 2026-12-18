@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="SkillScope job market analysis, skills demand, and salary prediction dashboard">
+  <title>SkillScope | Job Market Intelligence</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open navigation" aria-expanded="false">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div class="brand-copy">
+        <h2>SkillScope</h2>
+        <p>Job Market Intelligence</p>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a class="nav-link active" href="#overview">
+        <span class="nav-index">01</span><span>Overview</span>
+      </a>
+      <a class="nav-link" href="#job-market">
+        <span class="nav-index">02</span><span>Job Market</span>
+      </a>
+      <a class="nav-link" href="#skills-demand">
+        <span class="nav-index">03</span><span>Skills Demand</span>
+      </a>
+      <a class="nav-link" href="#salary-analysis">
+        <span class="nav-index">04</span><span>Salary Analysis</span>
+      </a>
+      <a class="nav-link" href="#salary-prediction">
+        <span class="nav-index">05</span><span>Salary Prediction</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-source">
+      <span class="side-label">Dataset in use</span>
+      <strong>archive/postings.csv</strong>
+      <small id="sidebarRows">Loading row count...</small>
+      <div class="source-status"><span></span> Connected to uploaded data</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-copy">
+        <div class="breadcrumb"><span>Analytics workspace</span><span>/</span><span id="currentSection">Overview</span></div>
+        <h1>Understand the job market.</h1>
+        <p>Explore real postings, in-demand skills, salary patterns, and an estimated salary for your role.</p>
+      </div>
+      <div class="topbar-actions">
+        <div class="dataset-chip">
+          <span class="chip-dot"></span>
+          <div>
+            <small>Dataset used</small>
+            <strong>archive/postings.csv</strong>
+          </div>
+        </div>
+        <a class="button ghost" href="#dataset" data-scroll="dataset">View details</a>
+      </div>
+    </header>
+
+    <section class="overview-section" id="overview">
+      <div class="panel filter-panel">
+        <div class="panel-head">
+          <div>
+            <span class="kicker">Explore controls</span>
+            <h2>Explore the data</h2>
+            <p>Every chart and card below updates from the uploaded dataset.</p>
+          </div>
+          <div class="head-actions">
+            <button class="button ghost" id="toggleFilters" type="button" aria-expanded="true">Hide filters</button>
+            <button class="button ghost" id="resetFilters" type="button">Reset</button>
+          </div>
+        </div>
+        <div class="search-row">
+          <label class="search-field">
+            <span class="sr-only">Search job title, company, or location</span>
+            <input id="searchInput" type="search" placeholder="Search job title, company, or location...">
+          </label>
+          <span class="filter-status" id="activeFilterCount">No filters active</span>
+        </div>
+        <div class="filter-grid" id="filterGrid">
+          <label>State
+            <select id="stateFilter"><option value="">All states</option></select>
+          </label>
+          <label>Experience level
+            <select id="experienceFilter"><option value="">All levels</option></select>
+          </label>
+          <label>Employment type
+            <select id="workTypeFilter"><option value="">All types</option></select>
+          </label>
+          <label>Role family
+            <select id="roleFamilyFilter"><option value="">All role families</option></select>
+          </label>
+          <label>Skill
+            <select id="skillFilter"><option value="">All skills</option></select>
+          </label>
+          <label class="check-pill">
+            <input id="remoteFilter" type="checkbox"><span>Remote allowed only</span>
+          </label>
+          <label class="check-pill">
+            <input id="salaryOnlyFilter" type="checkbox"><span>Jobs with salary only</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="summary-grid" id="summaryCards">
+        <article class="stat-card accent-teal">
+          <span class="stat-label">Total postings</span>
+          <strong id="cardJobs">-</strong>
+          <small>All cleaned job records</small>
+        </article>
+        <article class="stat-card accent-blue">
+          <span class="stat-label">Companies</span>
+          <strong id="cardCompanies">-</strong>
+          <small>Unique employers</small>
+        </article>
+        <article class="stat-card accent-purple">
+          <span class="stat-label">Locations</span>
+          <strong id="cardLocations">-</strong>
+          <small>Unique location strings</small>
+        </article>
+        <article class="stat-card accent-amber">
+          <span class="stat-label">Salary records</span>
+          <strong id="cardSalaries">-</strong>
+          <small>Usable annual salaries</small>
+        </article>
+        <article class="stat-card accent-green">
+          <span class="stat-label">Median salary</span>
+          <strong id="cardMedian">-</strong>
+          <small>Annual, from real records</small>
+        </article>
+        <article class="stat-card accent-rose">
+          <span class="stat-label">Remote postings</span>
+          <strong id="cardRemote">-</strong>
+          <small>Explicitly remote allowed</small>
+        </article>
+      </div>
+
+      <div class="panel dataset-panel" id="dataset">
+        <div class="dataset-intro">
+          <div class="file-mark">CSV</div>
+          <div>
+            <span class="kicker">Data source</span>
+            <h2>Dataset used in this project</h2>
+            <p>No sample or invented numbers are shown. The dashboard reads the uploaded files directly.</p>
+          </div>
+        </div>
+        <div class="file-list">
+          <div><span>Primary file</span><code id="datasetPrimaryFile">archive/postings.csv</code></div>
+          <div><span>Supporting files</span><code id="datasetSupportingFiles">Loading...</code></div>
+        </div>
+        <div class="dataset-stats">
+          <div><strong id="datasetPostings">-</strong><span>postings</span></div>
+          <div><strong id="datasetSalaryRows">-</strong><span>salary rows</span></div>
+          <div><strong id="datasetCompanies">-</strong><span>companies</span></div>
+          <div><strong id="datasetSkills">-</strong><span>skills</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="content-section" id="job-market">
+      <div class="section-head">
+        <div>
+          <span class="kicker">01 / Market landscape</span>
+          <h2>Job Market Analysis</h2>
+          <p>See which roles, locations, and work arrangements appear most often.</p>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <article class="chart-card span-two tall">
+          <div class="chart-head"><h3>Top job titles</h3><span>Most frequent postings</span></div>
+          <div class="chart-body"><canvas id="titlesChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Employment types</h3><span>Share of postings</span></div>
+          <div class="chart-body"><canvas id="workTypesChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Experience levels</h3><span>Share of postings</span></div>
+          <div class="chart-body"><canvas id="experienceChart"></canvas></div>
+        </article>
+        <article class="chart-card span-two tall">
+          <div class="chart-head"><h3>Top locations</h3><span>Where the jobs are listed</span></div>
+          <div class="chart-body"><canvas id="locationsChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Role families</h3><span>Simplified job groups</span></div>
+          <div class="chart-body"><canvas id="roleFamilyChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Median salary by state</h3><span>Top states by salary records</span></div>
+          <div class="chart-body"><canvas id="stateSalaryChart"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="skills-demand">
+      <div class="section-head">
+        <div>
+          <span class="kicker">02 / Capability demand</span>
+          <h2>Skills Demand Analysis</h2>
+          <p>Skill demand is counted from the uploaded job-to-skill mappings.</p>
+        </div>
+      </div>
+      <div class="mini-grid">
+        <article class="mini-card"><span>Unique jobs with skills</span><strong id="skillJobs">-</strong></article>
+        <article class="mini-card"><span>Job-to-skill links</span><strong id="skillLinks">-</strong></article>
+      </div>
+      <div class="chart-grid">
+        <article class="chart-card span-two tall">
+          <div class="chart-head"><h3>Most requested skills</h3><span>Frequency across postings</span></div>
+          <div class="chart-body"><canvas id="skillsChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Skills listed per posting</h3><span>Distribution</span></div>
+          <div class="chart-body"><canvas id="skillsPerJobChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Median salary by skill</h3><span>Top demanded skills</span></div>
+          <div class="chart-body"><canvas id="skillSalaryChart"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="content-section" id="salary-analysis">
+      <div class="section-head">
+        <div>
+          <span class="kicker">03 / Compensation</span>
+          <h2>Salary Analysis</h2>
+          <p>All figures use annualized salaries from the uploaded postings.</p>
+        </div>
+      </div>
+      <div class="mini-grid three">
+        <article class="mini-card"><span>Salary records</span><strong id="salaryRecords">-</strong></article>
+        <article class="mini-card"><span>Median salary</span><strong id="salaryMedian">-</strong></article>
+        <article class="mini-card"><span>Mean salary</span><strong id="salaryMean">-</strong></article>
+      </div>
+      <div class="chart-grid">
+        <article class="chart-card">
+          <div class="chart-head"><h3>Salary distribution</h3><span>Annual salary bands</span></div>
+          <div class="chart-body"><canvas id="salaryDistributionChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Salary by experience</h3><span>Median annual salary</span></div>
+          <div class="chart-body"><canvas id="salaryExperienceChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Salary by employment type</h3><span>Median annual salary</span></div>
+          <div class="chart-body"><canvas id="salaryWorkTypeChart"></canvas></div>
+        </article>
+        <article class="chart-card">
+          <div class="chart-head"><h3>Salary by role family</h3><span>Median annual salary</span></div>
+          <div class="chart-body"><canvas id="salaryFamilyChart"></canvas></div>
+        </article>
+      </div>
+      <div class="panel percentile-panel">
+        <div class="chart-head"><h3>Salary percentiles</h3><span>From filtered salary records</span></div>
+        <div class="percentiles" id="percentileList"></div>
+      </div>
+    </section>
+
+    <section class="content-section" id="salary-prediction">
+      <div class="section-head">
+        <div>
+          <span class="kicker">04 / Predictive model</span>
+          <h2>Salary Prediction</h2>
+          <p>Choose job details and get an estimate from the trained regression model.</p>
+        </div>
+      </div>
+      <div class="prediction-layout">
+        <form class="panel prediction-form" id="predictionForm">
+          <div class="form-head">
+            <span class="kicker">Job details</span>
+            <h3>Describe the role</h3>
+            <p>Suggestions come from real job titles in the dataset.</p>
+          </div>
+          <label>Role family
+            <select id="predictRole" required><option value="">Select role family</option></select>
+          </label>
+          <label>Job title
+            <input id="predictTitle" type="text" list="jobTitlesList" placeholder="Start typing a job title...">
+            <datalist id="jobTitlesList"></datalist>
+          </label>
+          <div class="form-row">
+            <label>Experience
+              <select id="predictExperience" required><option value="">Select level</option></select>
+            </label>
+            <label>Employment type
+              <select id="predictWorkType" required><option value="">Select type</option></select>
+            </label>
+          </div>
+          <div class="form-row">
+            <label>State
+              <select id="predictState" required><option value="">Select state</option></select>
+            </label>
+            <label>Remote status
+              <select id="predictRemote">
+                <option>Not specified/On-site</option>
+                <option>Remote allowed</option>
+              </select>
+            </label>
+          </div>
+          <label>Number of listed skills
+            <input id="predictSkills" type="number" min="0" max="10" value="1">
+          </label>
+          <button class="button primary full" type="submit">Estimate salary</button>
+          <p class="form-note">Estimate only. It is based on patterns learned from real salary records.</p>
+        </form>
+
+        <div class="prediction-side">
+          <div class="result-card">
+            <span class="kicker">Prediction output</span>
+            <p>Estimated annual salary</p>
+            <h2 id="predictionValue">Complete the form</h2>
+            <div class="result-meta" id="predictionModel">Model: -</div>
+          </div>
+          <div class="panel metrics-card">
+            <div class="chart-head"><h3>Model comparison</h3><span>20% test split</span></div>
+            <p class="muted">MAE, RMSE, and R² are calculated from real salary records.</p>
+            <div id="modelMetrics"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>SkillScope &middot; Python, Flask, Pandas, Scikit-learn, Chart.js</span>
+      <span>Data: archive/postings.csv and supporting mapping files</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
